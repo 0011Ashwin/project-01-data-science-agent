@@ -11,7 +11,7 @@
 
 This repository provides a **complete, reproducible, end-to-end implementation** demonstrating a *day in the life* of a Data Scientist using Google Cloud’s **Gemini Data Science Agent** inside **BigQuery Studio** and **Colab Enterprise** (default model: **Gemini 3.0 Flash**).
 
-Using a realistic omnichannel retail domain (**AuraRetail** — 5,000 customers, orders, support tickets, web events, and a local marketing campaigns CSV with deliberate real-world data hygiene and semantic traps), you will drive **all four documented execution backends** from natural language prompts and executable code:
+Using a realistic omnichannel retail domain (**AuraRetail** — 5,000 customers, orders, support tickets, web events, and a local marketing campaigns CSV with deliberate real-world data hygiene and semantic traps), you will explore multiple execution engines through natural language prompts and executable code:
 
 | Time of Day | Stage | Surface / Engine | DSA Prompt Keyword |
 |---|---|---|---|
@@ -24,36 +24,58 @@ Using a realistic omnichannel retail domain (**AuraRetail** — 5,000 customers,
 
 ![Day in the Life Workflow](docs/images/day_in_the_life_workflow.jpg)
 
+## What This Repository Delivers
+
+This is a hands-on demonstration of an agent-assisted data science workflow, not a production churn system. It brings together:
+
+- **Reproducible sample data:** a seeded Python generator creates the AuraRetail tables and campaign CSV, including intentional missing values, outliers, imbalanced churn labels, and undocumented legacy codes.
+- **A BigQuery analytics foundation:** setup scripts load the sample tables and create customer-feature and regional-revenue views.
+- **A multi-engine walkthrough:** a notebook and prompt playbook demonstrate Python EDA, BigQuery DataFrames, BigQuery ML explainability and forecasting, and Spark customer segmentation.
+- **An explicit semantic challenge:** the final exercise shows how unclear column meanings and business policy can make a business question ambiguous, setting up the next project in the series.
+- **Local validation:** a validator checks generated data, notebook syntax, shell scripts, SQL templates, required documentation, and secret patterns without connecting to a live GCP project.
+
+The sample data is synthetic. Model results and forecasts are for learning and demonstration; they are not validated business predictions.
+
+## What to Build Next
+
+These are proposed follow-ups, **not features implemented in this repository yet**:
+
+1. **Add a business semantics layer (recommended next project).** Document the meanings of `cust_tier_cd`, `rev_adj_flg`, and `chnl_src_id`; define canonical metrics such as net revenue; and make relevant policy definitions available to the agent. Evaluate whether it answers the ambiguous refund-policy question using those definitions instead of guessing.
+2. **Strengthen evaluation and scale behavior.** Keep notebook EDA reads bounded, report the classification metrics promised by the walkthrough, and add time-based validation for churn and historical backtesting for revenue forecasts.
+3. **Build a human-reviewed decision workflow.** Present at-risk customers with their explanations and business context in a review queue, then track approved actions and later outcomes before considering automation.
+
+This separation makes clear what the walkthrough demonstrates today and what would need to be designed and validated next.
+
 ---
 
 ## Repository Structure
 
 ```text
 project-01-data-science-agent/
+├── .agents/skills/auraretail-dsa-lab/          # Interactive, stage-by-stage guided lab
 ├── config/
-│   └── custom_instructions.md                 # Enterprise Gemini Custom Instructions for Colab Enterprise
+│   └── custom_instructions.md                  # Gemini instructions for the walkthrough
 ├── data/
-│   ├── generate_auraretail_data.py            # Zero-dependency Python synthetic dataset generator
-│   └── sample_marketing_campaigns.csv         # Local CSV for DSA "+" / Upload workflow
+│   ├── generate_auraretail_data.py             # Standard-library synthetic data generator
+│   └── sample_marketing_campaigns.csv          # Sample campaign data for upload and joining
 ├── infra/
-│   ├── 01_enable_apis_and_iam.sh              # Enables required GCP APIs & least-privilege IAM roles
-│   ├── 02_load_bigquery_dataset.sh            # Generates data, loads BigQuery tables & analytics views
-│   └── 99_cleanup.sh                          # Clean dataset teardown script
+│   ├── 01_enable_apis_and_iam.sh               # Enables APIs and grants project IAM roles
+│   ├── 02_load_bigquery_dataset.sh              # Generates and loads tables and analytics views
+│   └── 99_cleanup.sh                           # Optional dataset teardown script
 ├── sql/
-│   ├── 01_create_analytics_views.sql          # Customer-360 feature view + daily regional revenue view
-│   ├── 02_bqml_churn_model.sql                # BOOSTED_TREE_CLASSIFIER + ML.EVALUATE + ML.EXPLAIN_PREDICT
-│   └── 03_bqml_revenue_forecast.sql           # Multi-region ARIMA_PLUS forecasting + ML.EXPLAIN_FORECAST
+│   ├── 01_create_analytics_views.sql           # Customer features and daily regional revenue views
+│   ├── 02_bqml_churn_model.sql                 # Churn model and feature explanations
+│   └── 03_bqml_revenue_forecast.sql            # Regional ARIMA_PLUS forecasts
 ├── notebooks/
-│   ├── 01_day_in_the_life_dsa_walkthrough.ipynb  # Complete runnable Colab Enterprise notebook
-│   └── dsa_prompt_playbook.md                 # Copy-paste prompts & keyword triggers for DSA & Data Canvas
+│   ├── 01_day_in_the_life_dsa_walkthrough.ipynb # Colab Enterprise walkthrough
+│   └── dsa_prompt_playbook.md                   # Copy-paste prompts for DSA and Data Canvas
 ├── docs/
-│   ├── IMPLEMENTATION_GUIDE.md                # Step-by-step hands-on execution & screenshot checklist
-│   ├── BLOG_POST.md                           # Full publication-ready technical blog post
-│   └── images/                                # Architecture, workflow, and semantic-gap diagrams
+│   ├── IMPLEMENTATION_GUIDE.md                 # Setup, walkthrough, troubleshooting, screenshot checklist
+│   └── images/                                 # Architecture, workflow, and semantic-gap diagrams
 ├── tests/
-│   └── validate_project.py                    # Local syntax, data integrity, notebook & zero-secret checks
-├── .env.example                               # Configuration template (copy to .env; never commit secrets)
-└── requirements.txt                           # Python dependencies (bigframes>=2.0.0, Spark Connect, etc.)
+│   └── validate_project.py                     # Local project validation
+├── .env.example                                # Configuration template; copy to ignored .env
+└── requirements.txt                            # Optional notebook and cloud client dependencies
 ```
 
 ---
@@ -108,8 +130,10 @@ Instead of reading a static codelab, this repository ships with an **interactive
 
 > **Ready to use this on your own GCP project?** Install the decoupled **Tier 2 utility skill** [`gcp-bq-ds-workflow`](https://github.com/AbiramiSukumaran/gcp-agentic-data-skills/tree/main/skills/gcp-bq-ds-workflow) in any repository (`npx skills add AbiramiSukumaran/gcp-agentic-data-skills --skill gcp-bq-ds-workflow`).
 
-## Read the Full Technical Blog
-See **[`docs/BLOG_POST.md`](docs/BLOG_POST.md)** for the complete technical deep dive grounded in official Google Cloud documentation.
+## Documentation Status
+
+The [implementation guide](docs/IMPLEMENTATION_GUIDE.md) contains setup steps, the hands-on walkthrough, troubleshooting, and a screenshot checklist. A separate technical blog post is not currently included in this repository.
+**Note:** the local validator currently expects `docs/BLOG_POST.md`; add that file or update the validator before treating its documentation checks as passing.
 
 ## Security Note
 This repository intentionally contains **zero credentials, project IDs, or PII**. All cloud identifiers are parameterized via `.env` (gitignored).
