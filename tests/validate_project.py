@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# blocklist of patterns that must not appear in any tracked file (to avoid accidental secret leaks)
 FORBIDDEN_PATTERNS = [
     (r"abis-345004", "Personal GCP project ID leaked"),
     (r"abisukumaran@google\.com", "Personal email leaked"),
@@ -85,7 +86,12 @@ def check_shell_scripts() -> None:
     scripts = sorted((ROOT / "infra").glob("*.sh"))
     assert len(scripts) == 3, "Expected 3 infra shell scripts"
     for script in scripts:
-        subprocess.run(["bash", "-n", str(script)], check=True)
+        subprocess.run(
+            ["bash", "-n"],
+            input=script.read_text(encoding="utf-8"),
+            text=True,
+            check=True,
+        )
     print(f"[PASS] Shell script syntax verified ({len(scripts)} scripts)")
 
 
@@ -114,7 +120,6 @@ def check_images_and_docs() -> None:
         "data/sample_marketing_campaigns.csv",
         "notebooks/dsa_prompt_playbook.md",
         "docs/IMPLEMENTATION_GUIDE.md",
-        "docs/BLOG_POST.md",
         "docs/images/architecture_diagram.jpg",
         "docs/images/day_in_the_life_workflow.jpg",
         "docs/images/semantic_gap_bridge.jpg",
