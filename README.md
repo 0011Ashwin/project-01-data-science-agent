@@ -108,6 +108,7 @@ Follow the full step-by-step guide in **[`docs/IMPLEMENTATION_GUIDE.md`](docs/IM
 ```bash
 python3 tests/validate_project.py
 ```
+The same checks run automatically on pushes and pull requests via the [GitHub Actions workflow](.github/workflows/validate.yml).
 
 ### 6. Teardown
 ```bash
@@ -132,8 +133,7 @@ Instead of reading a static codelab, this repository ships with an **interactive
 
 ## Documentation Status
 
-The [implementation guide](docs/IMPLEMENTATION_GUIDE.md) contains setup steps, the hands-on walkthrough, troubleshooting, and a screenshot checklist. A separate technical blog post is not currently included in this repository.
-**Note:** the local validator currently expects `docs/BLOG_POST.md`; add that file or update the validator before treating its documentation checks as passing.
+The [implementation guide](docs/IMPLEMENTATION_GUIDE.md) contains setup steps, the hands-on walkthrough, troubleshooting, and a screenshot checklist. A separate technical blog post is not currently included in this repository and is not required by the local validator.
 
 ## Security Note
 This repository intentionally contains **zero credentials, project IDs, or PII**. All cloud identifiers are parameterized via `.env` (gitignored).
